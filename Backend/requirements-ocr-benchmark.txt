@@ -1,0 +1,5 @@
+# T07 benchmark only. Production extraction integration belongs to T08.
+# Model weights are separate assets: obtain permission before downloading them.
+rapidocr==3.10.0
+onnxruntime==1.32.0
+pypdfium2==5.15.2

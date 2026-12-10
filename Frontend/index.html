@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eduvance • Course Studio & Lesson Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer crossorigin="anonymous"></script>
+  <script src="app.js" defer></script>
+  <script src="reader.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Eduvance</strong>
+    <span>Course Studio & Learner Experience</span>
+    <button id="logout" hidden>Sign out</button>
+  </header>
+  <main>
+    <div id="notice" role="status" aria-live="polite"></div>
+
+    <!-- Auth View -->
+    <section id="auth">
+      <h1>Turn your sources into a course</h1>
+      <p>Upload text-based PDFs, follow processing, and start learning.</p>
+      <form id="login">
+        <label>Email<input name="email" type="email" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <label>Full name <small>(for a new account)</small><input name="full_name" autocomplete="name"></label>
+        <button>Sign in</button>
+        <button type="button" id="register">Create account</button>
+      </form>
+    </section>
+
+    <!-- Studio Course List View -->
+    <section id="studio" hidden>
+      <div class="heading">
+        <h1>Your courses</h1>
+        <button id="refresh">Refresh</button>
+      </div>
+      <div id="courses"></div>
+      <form id="create">
+        <h2>Create a course</h2>
+        <label>Title<input name="title" required maxlength="255"></label>
+        <label>Subject<input name="domain" required maxlength="100"></label>
+        <button>Create course</button>
+      </form>
+    </section>
+
+    <!-- Course Workspace View (Upload, Status, Review) -->
+    <section id="workspace" hidden>
+      <button id="back">← All courses</button>
+      <h1 id="courseTitle"></h1>
+      <p id="courseState"></p>
+      <div id="approvedActions" hidden>
+        <button id="startLearning" class="primary-btn">▶ Enter Lesson Player</button>
+        <button id="openDashboard" class="secondary-btn">📊 Course Progress</button>
+      </div>
+
+      <section id="uploadPanel">
+        <h2>1. Upload sources</h2>
+        <p id="uploadLimits">Loading upload limits…</p>
+        <p id="uploadCounts" aria-live="polite"></p>
+        <p id="uploadReason" aria-live="polite"></p>
+        <ul id="documents"></ul>
+        <form id="upload">
+          <label>PDF documents<input id="files" type="file" accept="application/pdf,.pdf" multiple required></label>
+          <p id="selectionSummary" aria-live="polite"></p>
+          <button id="uploadSubmit">Upload PDFs</button>
+        </form>
+        <button id="process">Process sources</button>
+      </section>
+
+      <section>
+        <h2>2. Processing status</h2>
+        <progress id="progress" max="100" value="0"></progress>
+        <p id="progressText"></p>
+        <ul id="tasks"></ul>
+        <button id="retry" hidden>Retry failed processing</button>
+        <details>
+          <summary>Recent generation activity</summary>
+          <p id="activitySummary" aria-live="polite">Loading activity...</p>
+          <button id="refreshActivity" type="button">Refresh activity</button>
+          <ul id="activityJobs"></ul>
+          <ul id="activityRuns"></ul>
+        </details>
+      </section>
+
+      <section aria-labelledby="pageReviewTitle">
+        <h2 id="pageReviewTitle">Extracted source pages</h2>
+        <progress id="pageProgress" max="1" value="0"></progress>
+        <p id="pageProgressText" aria-live="polite"></p>
+        <p>Check uncertain pages against the PDF. Saving a correction requires reprocessing; generated courses are read-only.</p>
+        <div id="pagePreviews"></div>
+        <button id="reprocessPages" hidden>Reprocess corrected sources</button>
+      </section>
+
+      <section id="review" hidden>
+        <h2>3. Generated course outline</h2>
+        <h3 id="editTitle"></h3>
+        <p id="description"></p>
+        <div id="modules"></div>
+      </section>
+    </section>
+
+    <!-- WBS 4.4: Lesson Player, Tutor Chat & Source Display View -->
+    <section id="player" hidden>
+      <div class="player-topbar">
+        <button id="exitPlayer">← Return to Studio</button>
+        <button id="playerToDashboard" class="secondary-btn">📊 Progress</button>
+        <div>
+          <h1 id="playerCourseTitle">Course Player</h1>
+          <span id="playerCourseStatus" class="status-pill">APPROVED</span>
+        </div>
+      </div>
+
+      <div class="player-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="player-sidebar">
+          <h3>Course Modules</h3>
+          <div id="playerLessonsList"></div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="player-main">
+          <!-- Lesson Info Header -->
+          <div class="lesson-header">
+            <div class="lesson-header-row">
+              <span id="playerLessonBadge" class="lesson-badge">Module 1 • Lesson 1</span>
+              <button id="openLessonQuizBtn" class="primary-btn">📝 Take Lesson Quiz & Exercise</button>
+            </div>
+            <h2 id="playerLessonTitle">Lesson Title</h2>
+            <div id="playerLessonMeta" class="lesson-meta"></div>
+            <div id="playerObjectivesBox" class="objectives-box">
+              <strong>Learning Objectives:</strong>
+              <ul id="playerObjectivesList"></ul>
+            </div>
+            <div id="playerConceptsBox" class="concepts-box">
+              <strong>Key Concepts:</strong>
+              <div id="playerConceptsTags" class="tag-row"></div>
+            </div>
+          </div>
+
+          <section aria-labelledby="readingTitle" class="reading-panel">
+            <h3 id="readingTitle">Study this lesson</h3>
+            <p id="readingProgress" aria-live="polite"></p>
+            <p id="readingStatus" role="status"></p>
+            <div class="reading-actions">
+              <button id="refreshWrittenLesson" type="button">Refresh reading status</button>
+            </div>
+            <article id="writtenLesson"></article>
+          </section>
+
+          <!-- Video Player Panel -->
+          <div class="video-panel">
+            <div class="video-container">
+              <video id="videoElement" controls playsinline controlslist="nodownload">
+                Your browser does not support HTML5 video.
+              </video>
+              <div id="noVideoOverlay" class="video-overlay" hidden>
+                <div class="overlay-content">
+                  <p id="noVideoMsg">Video not yet generated for this lesson.</p>
+                  <button id="generateVideoBtn" class="primary-btn">Generate Lesson Video (TTS & Slides)</button>
+                </div>
+              </div>
+            </div>
+            <div class="video-footer">
+              <span id="videoWatchStatus">Watch video to record completion</span>
+              <button id="regenerateVideoBtn" class="secondary-btn" type="button" hidden>Regenerate Lesson Video</button>
+              <div class="lesson-nav-buttons">
+                <button id="prevLessonBtn">← Previous</button>
+                <button id="nextLessonBtn">Next →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive AI Tutor Panel -->
+          <section class="tutor-panel">
+            <div class="tutor-header">
+              <h3>AI Tutor</h3>
+              <span class="tutor-sub">Course-Grounded Q&A • Cites uploaded documents</span>
+            </div>
+            <div class="quick-prompts">
+              <span>Suggested questions:</span>
+              <div id="tutorSuggestions" class="tag-row"></div>
+            </div>
+            <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+            <form id="tutorForm" class="chat-input-form">
+              <input id="tutorInput" placeholder="Ask a question about this lesson or course..." required autocomplete="off">
+              <button id="tutorSubmit" type="submit">Ask Tutor</button>
+            </form>
+          </section>
+
+          <!-- Source Evidence Display Panel -->
+          <section class="source-panel">
+            <div class="source-header">
+              <h3>Source Evidence Display</h3>
+              <span class="source-sub">Verifiable page citations & source text anchors</span>
+            </div>
+            <div id="activeCitationBox" class="active-citation-box" hidden>
+              <div class="citation-title" id="citationDocHeader"></div>
+              <blockquote id="citationExcerpt"></blockquote>
+              <small id="citationPage"></small>
+            </div>
+            <h4>Grounding Passages for this Lesson</h4>
+            <div id="lessonSourceChunks" class="source-chunks-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- WBS 5.5: Quiz & Practical Assessment View -->
+    <section id="assessmentView" hidden>
+      <div class="assessment-topbar">
+        <button id="exitAssessmentBtn">← Return to Player</button>
+        <div>
+          <h1 id="assessmentLessonTitle">Lesson Assessment</h1>
+          <span id="assessmentLessonBadge" class="lesson-badge">Module 1 • Lesson 1</span>
+        </div>
+      </div>
+
+      <div class="assessment-tabs">
+        <button id="quizTabBtn" class="tab-btn active" type="button">1. Lesson Quiz</button>
+        <button id="exerciseTabBtn" class="tab-btn" type="button">2. Practical Exercise</button>
+      </div>
+
+      <!-- Tab 1: Quiz Content -->
+      <div id="quizTabContent" class="tab-content">
+        <div id="noQuizBox" class="callout-box" hidden>
+          <p>Assessments have not been generated for this lesson yet.</p>
+          <button id="generateQuizBtn" class="primary-btn">Generate Lesson Assessments</button>
+        </div>
+
+        <form id="quizForm">
+          <div id="quizQuestionsContainer" class="quiz-questions-list"></div>
+          <div class="quiz-form-footer">
+            <button id="submitQuizBtn" type="submit" class="primary-btn">Submit Quiz Answers</button>
+          </div>
+        </form>
+
+        <div id="quizResultBox" class="quiz-result-card" hidden>
+          <div class="quiz-result-header">
+            <span id="quizScoreBadge" class="score-badge">80%</span>
+            <div>
+              <h3>Assessment Result</h3>
+              <p id="quizScoreText">4 of 5 questions answered correctly.</p>
+            </div>
+            <button id="retakeQuizBtn" type="button" class="secondary-btn">Retake Quiz</button>
+          </div>
+          <p id="quizFeedbackMsg" class="feedback-msg"></p>
+          <h4>Detailed Question Review & Provenance</h4>
+          <div id="quizQuestionReviewList" class="question-review-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Practical Exercise Content -->
+      <div id="exerciseTabContent" class="tab-content" hidden>
+        <div id="noExerciseBox" class="callout-box" hidden>
+          <p>No practical exercise available for this lesson.</p>
+        </div>
+        <div id="exerciseDetailsBox">
+          <div class="exercise-scenario-card">
+            <h3>Practical Scenario</h3>
+            <p id="exerciseScenario"></p>
+            <h4>Deliverables</h4>
+            <ul id="exerciseDeliverables"></ul>
+            <h4>Starter Code</h4>
+            <pre><code id="exerciseStarterCode"></code></pre>
+          </div>
+
+          <div class="exercise-rubric-card">
+            <h3>Grading Rubric Criteria (100 Points Total)</h3>
+            <div id="exerciseRubricList" class="rubric-list"></div>
+          </div>
+
+          <form id="exerciseForm" class="exercise-submission-form">
+            <h3>Submit Your Solution</h3>
+            <label>Solution Text / Implementation Notes (min 10 chars)
+              <textarea id="exerciseSubmissionText" rows="6" required minlength="10" placeholder="Paste your solution code, algorithmic explanation, or execution details..."></textarea>
+            </label>
+            <label>Repository URL (Optional)
+              <input id="exerciseRepoUrl" type="url" placeholder="https://github.com/username/project">
+            </label>
+            <label>Additional Notes (Optional)
+              <textarea id="exerciseNotes" rows="3" placeholder="Key design decisions or reflection..."></textarea>
+            </label>
+            <button id="submitExerciseBtn" type="submit" class="primary-btn">Submit Practical Exercise</button>
+          </form>
+
+          <div id="exerciseResultBox" class="callout-box success" hidden>
+            <h4>✓ Practical Exercise Submitted</h4>
+            <p id="exerciseResultMsg">Submission logged successfully.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WBS 5.5: Progress Dashboard View -->
+    <section id="dashboardView" hidden>
+      <div class="dashboard-topbar">
+        <button id="exitDashboardBtn">← Return to Studio</button>
+        <button id="dashboardResumeBtn" class="primary-btn">▶ Resume Lesson Player</button>
+        <div>
+          <h1 id="dashboardCourseTitle">Course Progress</h1>
+          <span id="dashboardCourseStatus" class="status-pill">READY</span>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- 1. Overall Completion Progress Card -->
+        <div class="dashboard-card progress-overview-card">
+          <h2>Overall Course Completion</h2>
+          <div class="progress-bar-container">
+            <div id="overallProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-stats-row">
+            <span id="overallProgressText" class="progress-pct-label">0.0% Complete</span>
+            <span id="overallProgressLessonsCount" class="progress-count-label">0 / 0 Lessons Completed</span>
+          </div>
+          <h3>Lesson-by-Lesson Progress</h3>
+          <div id="dashboardLessonsList" class="dashboard-lessons-list"></div>
+        </div>
+
+        <!-- 2. Concept Mastery Breakdown Card -->
+        <div class="dashboard-card concept-mastery-card">
+          <h2>Domain Concept Mastery</h2>
+          <p class="section-sub">Assessed from lesson quizzes and exercises. Passing threshold: 70%.</p>
+          <div id="conceptMasteryList" class="concept-mastery-list"></div>
+        </div>
+
+        <!-- 3. Pedagogical Revision Roadmap Card -->
+        <div class="dashboard-card revision-roadmap-card">
+          <h2>Explainable Revision Recommendations</h2>
+          <p class="section-sub">Deterministic, prerequisite-aware revision path generated for concepts scoring below 70%.</p>
+          <div id="revisionList" class="revision-cards-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

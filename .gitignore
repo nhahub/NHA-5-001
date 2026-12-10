@@ -1,0 +1,93 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv/
+.venv*/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+*.jobs.lock
+Database/*.db
+
+# Storage artifacts (ignore actual user files, keep directory structure)
+Backend/storage/uploads/*
+Backend/storage/courses/*
+Backend/storage/temp/*
+!Backend/storage/**/.gitkeep
+
+# Test & Coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+document-test-*/
+storage-test-*/
+.acceptance-*/
+scratch/
+
+# IDEs & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Private project documentation and member records (any level)
+[Dd]ocumentation/
+[Mm]embers/
+Project Documentation/
+floorplan/
+
+# Local configuration, credentials, and generated data
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.bak
+*.log
+*.zip
+Backend/storage/
+.github/modernize/
+.venv*/
+node_modules/

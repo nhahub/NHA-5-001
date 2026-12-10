@@ -1,0 +1,50 @@
+# ==============================================================================
+# Eduvance AI - Backend Dependencies (Python 3.10+)
+# Member 1 (Project Manager & Backend/Deployment Engineer)
+# ==============================================================================
+
+# Core Web Framework & Server
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+aiofiles>=23.2.1
+
+# Data Validation & Settings
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+
+# Relational Database & ORM
+sqlalchemy>=2.0.30
+alembic>=1.13.0
+sqlite-vec>=0.1.9
+numpy>=2.0.0
+
+# Security & Authentication
+bcrypt>=5.0.0,<6
+python-jose[cryptography]>=3.5.0,<4
+email-validator>=2.2,<3
+
+# PDF Ingestion & Text Extraction (For Member 2 / WBS 3.2 handoff)
+pypdf>=4.2.0
+rapidocr==3.10.0
+onnxruntime==1.32.0
+pypdfium2==5.15.2
+
+# Generative Media Tools (For Member 3 / WBS 4.3 handoff)
+edge-tts>=7.3.1
+pillow>=10.3.0
+
+# Multi-LLM HTTP Client & LangChain / LangGraph Core Integrations
+httpx>=0.27.0
+langchain>=1.5.2,<2
+langchain-core>=1.8.5,<2
+langgraph>=1.2.24,<2
+langgraph-checkpoint-sqlite>=3.1.3,<4
+langchain-google-genai>=4.5.3,<5
+langchain-groq>=1.2.1,<2
+langchain-openai>=1.8.5,<2
+langchain-mistralai>=1.2.0,<2
+langchain-ollama>=1.2.0,<2
+
+# Testing & Utilities
+pytest>=8.2.0
